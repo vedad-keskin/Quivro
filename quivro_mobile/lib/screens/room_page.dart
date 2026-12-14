@@ -9,6 +9,7 @@ import '../core/profile_store.dart';
 import '../core/room_models.dart';
 import '../core/room_repository.dart';
 import '../core/sfx.dart';
+import '../core/settings.dart';
 import '../core/strings.dart';
 import '../core/theme.dart';
 import '../widgets/avatar_widgets.dart';
@@ -1492,21 +1493,18 @@ class _PowerSlotState extends State<_PowerSlot>
         onTap: widget.enabled ? widget.onTap : null,
         child: Opacity(
           opacity: widget.enabled || widget.used || widget.pending ? 1 : 0.45,
-          child: _filledSlot(),
+          child: _filledSlot(context),
         ),
       ),
     );
   }
 
-  Widget _filledSlot() {
+  Widget _filledSlot(BuildContext context) {
+    final localized =
+        context.settings.language == AppLanguage.bs &&
+        widget.powerUpId != powerUpFiftyFifty;
     final image = Image.asset(
-      widget.powerUpId == powerUpDoubleIt
-          ? 'assets/powerups/double_it.png'
-          : widget.powerUpId == powerUpSecondChance
-          ? 'assets/powerups/second_chance.png'
-          : widget.powerUpId == powerUpLockUp
-          ? 'assets/powerups/lock_up.png'
-          : 'assets/powerups/fifty_fifty.png',
+      'assets/powerups/${widget.powerUpId}${localized ? '_bs' : ''}.webp',
       width: 68,
       height: 68,
       fit: BoxFit.cover,

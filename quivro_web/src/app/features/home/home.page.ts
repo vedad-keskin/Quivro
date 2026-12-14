@@ -167,7 +167,7 @@ interface Layer {
                     ×
                   </button>
                   @if (layer.slide.card.image) {
-                    <img [src]="layer.slide.card.image" alt="" />
+                    <img [src]="lang.lang() === 'bs' ? layer.slide.card.imageBs ?? layer.slide.card.image : layer.slide.card.image" alt="" />
                   }
                   <strong id="news-title">{{ text(layer.slide.card.title) }}</strong>
                   <span class="blurb">{{ text(layer.slide.card.body) }}</span>
@@ -216,7 +216,7 @@ interface Layer {
               @if (weeklyPower(); as power) {
                 <div class="weekly-item weekly-power" [style.--accent]="powerAccent[power.id]">
                   <span class="weekly-kind">{{ lang.t().weeklyPowerUp }}</span>
-                  <span class="weekly-art"><img [src]="power.icon" alt="" /></span>
+                  <span class="weekly-art"><img [src]="power.icon[lang.lang()]" alt="" /></span>
                   <strong>{{ lang.t()[power.labelKey] }}</strong>
                 </div>
               }

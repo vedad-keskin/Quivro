@@ -2,6 +2,7 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'local_writes.dart';
 
 /// Languages the app UI can be displayed in.
 enum AppLanguage {
@@ -76,16 +77,23 @@ class SettingsController extends ChangeNotifier {
     if (_language == language) return;
     _language = language;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_langKey, language.name);
+    await LocalWrites.run(_langKey, () async {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.setString(_langKey, language.name);
+    });
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
     if (_themeMode == mode) return;
     _themeMode = mode;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_themeKey, mode == ThemeMode.dark ? 'dark' : 'light');
+    await LocalWrites.run(_themeKey, () async {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.setString(
+        _themeKey,
+        mode == ThemeMode.dark ? 'dark' : 'light',
+      );
+    });
   }
 
   Future<void> toggleTheme() =>
@@ -98,8 +106,10 @@ class SettingsController extends ChangeNotifier {
       _hostBannerExpanded = expanded;
       notifyListeners();
     }
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_hostBannerKey, expanded);
+    await LocalWrites.run(_hostBannerKey, () async {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.setBool(_hostBannerKey, expanded);
+    });
   }
 }
 

@@ -429,7 +429,7 @@ type ImagePhase = 'idle' | 'preview' | 'sliding' | 'docked';
                           [class.from-down]="$index === slotSlide()?.index && slotSlide()?.dir === -1"
                         >
                           @if (powerUpOf(slot); as power) {
-                            <img class="reel-art" [src]="power.icon" alt="" />
+                            <img class="reel-art" [src]="power.icon[lang.lang()]" alt="" />
                           } @else {
                             <span class="slot-plus" aria-hidden="true">+</span>
                           }

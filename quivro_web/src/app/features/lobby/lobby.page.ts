@@ -533,7 +533,7 @@ export class LobbyPage implements OnInit, OnDestroy {
   readonly SCORING_ACCENT = SCORING_ACCENT;
 
   powerUpIcon(slot: PowerUpSlot): string | undefined {
-    return POWER_UP_CATALOG.find((p) => p.id === slot)?.icon;
+    return POWER_UP_CATALOG.find((p) => p.id === slot)?.icon[this.lang.lang()];
   }
 
   powerUpLabel(slot: PowerUpSlot): string {

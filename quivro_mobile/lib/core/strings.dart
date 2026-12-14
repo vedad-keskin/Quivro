@@ -89,6 +89,21 @@ class AppStrings {
     required this.coachBodies,
     required this.coachSkip,
     required this._coachStep,
+    required this.updateDownloading,
+    required this.updateReady,
+    required this.updateInstalling,
+    required this.updateDownloadFailed,
+    required this.updateInstallFailed,
+    required this.updateSaveFailed,
+    required this.updateDownloadingBody,
+    required this.updateReadyBody,
+    required this.updateInstallingBody,
+    required this.updateDownloadFailedBody,
+    required this.updateInstallFailedBody,
+    required this.updateSaveFailedBody,
+    required this.updateHide,
+    required this.updateLater,
+    required this.updateRestart,
   });
 
   // Splash.
@@ -187,6 +202,23 @@ class AppStrings {
   final String newsNext;
   final String newsGotIt;
 
+  // Google Play updates.
+  final String updateDownloading;
+  final String updateReady;
+  final String updateInstalling;
+  final String updateDownloadFailed;
+  final String updateInstallFailed;
+  final String updateSaveFailed;
+  final String updateDownloadingBody;
+  final String updateReadyBody;
+  final String updateInstallingBody;
+  final String updateDownloadFailedBody;
+  final String updateInstallFailedBody;
+  final String updateSaveFailedBody;
+  final String updateHide;
+  final String updateLater;
+  final String updateRestart;
+
   // First-open home tour.
   final List<String> coachTitles;
   final List<String> coachBodies;
@@ -253,7 +285,7 @@ class AppStrings {
     couldNotUsePowerUp: 'Could not use power-up',
     fiftyFifty: '50/50',
     secondChance: 'Second Chance',
-    doubleIt: 'Double it',
+    doubleIt: 'Double It',
     lockUp: 'Lock Up',
     couldNotJoinRematch: 'Could not join rematch',
     connectionError: 'Connection error: {error}',
@@ -314,6 +346,22 @@ class AppStrings {
     ],
     coachSkip: 'Skip',
     coachStep: 'Step {n} of 5',
+    updateDownloading: 'Downloading update…',
+    updateReady: 'Update ready',
+    updateInstalling: 'Installing update…',
+    updateDownloadFailed: 'Download interrupted',
+    updateInstallFailed: 'Could not install update',
+    updateSaveFailed: 'Could not save your settings',
+    updateDownloadingBody: 'The update downloads in the background.',
+    updateReadyBody: 'Restart Quivro to finish updating.',
+    updateInstallingBody: 'Saving your settings and finishing the update.',
+    updateDownloadFailedBody: 'Check your connection and try again.',
+    updateInstallFailedBody: 'Try restarting the app again.',
+    updateSaveFailedBody:
+        'Your update is ready. Retry saving before restarting.',
+    updateHide: 'Hide update',
+    updateLater: 'Later',
+    updateRestart: 'Restart',
   );
 
   static const bosnian = AppStrings(
@@ -361,7 +409,7 @@ class AppStrings {
     fiftyFifty: '50/50',
     secondChance: 'Druga šansa',
     doubleIt: 'Uduplaj',
-    lockUp: 'Lock Up',
+    lockUp: 'Zaključaj',
     couldNotJoinRematch: 'Prijava za novu rundu nije uspjela',
     connectionError: 'Greška u konekciji: {error}',
     connecting: 'Povezivanje…',
@@ -421,6 +469,22 @@ class AppStrings {
     ],
     coachSkip: 'Preskoči',
     coachStep: 'Korak {n} od 5',
+    updateDownloading: 'Preuzimanje ažuriranja…',
+    updateReady: 'Ažuriranje je spremno',
+    updateInstalling: 'Instaliranje ažuriranja…',
+    updateDownloadFailed: 'Preuzimanje je prekinuto',
+    updateInstallFailed: 'Ažuriranje nije instalirano',
+    updateSaveFailed: 'Postavke nisu sačuvane',
+    updateDownloadingBody: 'Ažuriranje se preuzima u pozadini.',
+    updateReadyBody: 'Ponovo pokreni Quivro za dovršetak ažuriranja.',
+    updateInstallingBody: 'Čuvanje postavki i dovršavanje ažuriranja.',
+    updateDownloadFailedBody: 'Provjeri vezu i pokušaj ponovo.',
+    updateInstallFailedBody: 'Pokušaj ponovo pokrenuti aplikaciju.',
+    updateSaveFailedBody:
+        'Ažuriranje je spremno. Pokušaj ponovo sačuvati postavke prije pokretanja.',
+    updateHide: 'Sakrij ažuriranje',
+    updateLater: 'Kasnije',
+    updateRestart: 'Ponovo pokreni',
   );
 }
 

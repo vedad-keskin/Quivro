@@ -93,7 +93,7 @@ describe('HomePage', () => {
     const power = POWER_UP_CATALOG.find((item) => item.id === freePowerUpThisWeek())!;
     expect(fixture.nativeElement.querySelector('.weekly-items')?.textContent).toContain(en[power.labelKey]);
     expect(fixture.nativeElement.querySelector('.weekly-item .weekly-art img')?.getAttribute('src')).toMatch(/^\/room-icons\/.*\.png$/);
-    expect(fixture.nativeElement.querySelector('.weekly-power .weekly-art img')?.getAttribute('src')).toBe(power.icon);
+    expect(fixture.nativeElement.querySelector('.weekly-power .weekly-art img')?.getAttribute('src')).toBe(power.icon.en);
     expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.free-week-modal .x'));
     for (const category of PRO_CATEGORIES) {
       freeThisWeek.set(category);
@@ -126,6 +126,50 @@ describe('HomePage', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.free-week-modal')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.weekly-items')?.textContent).toContain(en[freeThisWeek()]);
+    fixture.destroy();
+  });
+
+  it('switches power-up artwork and names with the app language', () => {
+    const lang = signal<'en' | 'bs'>('en');
+    const freePowerUpThisWeek = signal(POWER_UP_CATALOG[0].id);
+    TestBed.configureTestingModule({
+      imports: [HomePage],
+      providers: [
+        provideRouter([]),
+        { provide: LanguageService, useValue: { lang, t: () => lang() === 'bs' ? bs : en } },
+        { provide: EntitlementService, useValue: {
+          rotationEndsAt: () => 1,
+          freeThisWeek: () => 'technology',
+          freePowerUpThisWeek,
+        } },
+      ],
+    });
+    TestBed.overrideComponent(HomePage, {
+      set: { imports: [RouterLink], schemas: [NO_ERRORS_SCHEMA] },
+    });
+    const fixture = TestBed.createComponent(HomePage);
+    fixture.detectChanges();
+    fixture.componentInstance.index.set(1);
+    for (const locale of ['bs', 'en'] as const) {
+      lang.set(locale);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('#news-title')?.textContent).toContain(
+        locale === 'bs' ? 'Uduplaj' : 'Double It',
+      );
+      expect(fixture.nativeElement.querySelector('.slab.front img')?.getAttribute('src')).toBe(
+        `/room-icons/double_it${locale === 'bs' ? '_bs' : ''}.webp`,
+      );
+    }
+    fixture.componentInstance.closeNews();
+    for (const power of POWER_UP_CATALOG) {
+      freePowerUpThisWeek.set(power.id);
+      for (const locale of ['bs', 'en'] as const) {
+        lang.set(locale);
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('.weekly-power img')?.getAttribute('src')).toBe(power.icon[locale]);
+        expect(fixture.nativeElement.querySelector('.weekly-power strong')?.textContent).toBe((locale === 'bs' ? bs : en)[power.labelKey]);
+      }
+    }
     fixture.destroy();
   });
 });

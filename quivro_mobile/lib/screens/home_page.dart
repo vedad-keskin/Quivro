@@ -16,6 +16,7 @@ import '../widgets/credits_dialog.dart';
 import '../widgets/host_hint.dart';
 import '../widgets/home_coach_marks.dart';
 import '../widgets/news_pile.dart';
+import '../widgets/play_update_host.dart';
 import '../widgets/offline_banner.dart';
 import '../widgets/quivro_snackbar.dart';
 import '../widgets/settings_chips.dart';
@@ -133,7 +134,7 @@ class _HomePageState extends State<HomePage>
 
   void _markHomeReady() {
     if (!mounted || _homeReady) return;
-    _homeReady = true;
+    setState(() => _homeReady = true);
     _maybeStartCoach();
   }
 
@@ -336,7 +337,8 @@ class _HomePageState extends State<HomePage>
   /// an active room session still stored, validate it now and hop back in.
   Future<void> _onReconnected() async {
     if (_resumingSession || _joining) return;
-    _resumingSession = true;
+    PlayUpdateHost.pauseHome(context);
+    setState(() => _resumingSession = true);
     try {
       final session = await _repo.resolveActiveSession().timeout(
         const Duration(seconds: 4),
@@ -350,7 +352,7 @@ class _HomePageState extends State<HomePage>
     } catch (_) {
       // Still flaky — the banner will reappear if we drop again.
     } finally {
-      _resumingSession = false;
+      if (mounted) setState(() => _resumingSession = false);
     }
   }
 
@@ -362,6 +364,7 @@ class _HomePageState extends State<HomePage>
       return;
     }
 
+    PlayUpdateHost.pauseHome(context);
     setState(() => _joining = true);
     try {
       final playerId = await _repo.joinRoom(
@@ -394,6 +397,19 @@ class _HomePageState extends State<HomePage>
     final strings = context.strings;
     final palette = context.palette;
     final safePadding = MediaQuery.paddingOf(context);
+    PlayUpdateHost.homeStatus(
+      context,
+      ready:
+          _homeReady &&
+          _newsReady &&
+          !_newsOpen &&
+          !_tourPending &&
+          !_languageOpen &&
+          !_hostAnimating &&
+          !_joining &&
+          !_resumingSession &&
+          !_codeFocus.hasFocus,
+    );
     return PopScope(
       canPop: !_tourPending,
       onPopInvokedWithResult: (didPop, _) {
@@ -763,7 +779,7 @@ class _HomePageState extends State<HomePage>
                   key: _newsKey,
                   onVisibilityChanged: _onNewsVisibilityChanged,
                   onReady: () {
-                    _newsReady = true;
+                    setState(() => _newsReady = true);
                     _maybeStartCoach();
                   },
                 ),

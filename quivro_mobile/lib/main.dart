@@ -10,6 +10,7 @@ import 'screens/home_page.dart';
 import 'screens/room_page.dart';
 import 'screens/setup_page.dart';
 import 'screens/splash_page.dart';
+import 'widgets/play_update_host.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,7 +33,9 @@ class QuivroApp extends StatefulWidget {
 }
 
 class _QuivroAppState extends State<QuivroApp> {
+  final _updateNavigation = PlayUpdateNavigation();
   late final GoRouter _router = GoRouter(
+    observers: [_updateNavigation],
     initialLocation: '/splash',
     routes: [
       GoRoute(
@@ -109,6 +112,12 @@ class _QuivroAppState extends State<QuivroApp> {
   );
 
   @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: widget.settings,
@@ -120,7 +129,10 @@ class _QuivroAppState extends State<QuivroApp> {
           theme: buildQuivroTheme(),
           darkTheme: buildQuivroDarkTheme(),
           themeMode: widget.settings.themeMode,
-          builder: buildQuivroSystemBars,
+          builder: (context, child) => buildQuivroSystemBars(
+            context,
+            PlayUpdateHost(navigation: _updateNavigation, child: child!),
+          ),
           // Soft cross-fade when toggling day/night.
           themeAnimationDuration: const Duration(milliseconds: 300),
           themeAnimationCurve: Curves.easeInOut,

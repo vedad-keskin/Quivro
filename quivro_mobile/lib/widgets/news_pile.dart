@@ -14,6 +14,7 @@ const _seenKey = 'quivro.news.seen';
 class NewsCard {
   const NewsCard({
     required this.image,
+    this.imageBs,
     required this.accent,
     required this.titleEn,
     required this.titleBs,
@@ -22,6 +23,7 @@ class NewsCard {
   });
 
   final String image;
+  final String? imageBs;
   final Color accent;
   final String titleEn;
   final String titleBs;
@@ -60,10 +62,11 @@ const newsDrops = <NewsDrop>[
     id: 'double-it',
     cards: [
       NewsCard(
-        image: 'assets/powerups/double_it.png',
+        image: 'assets/powerups/double_it.webp',
+        imageBs: 'assets/powerups/double_it_bs.webp',
         accent: Color(0xFFEAB308),
-        titleEn: 'Double it is here',
-        titleBs: 'Double it je stigao',
+        titleEn: 'Double It is here',
+        titleBs: 'Stiglo je pojačanje Uduplaj',
         bodyEn:
             'Know the next category? Increase the points it’s worth for everyone. Each extra use on the same question adds even more bonus points.',
         bodyBs:
@@ -75,10 +78,11 @@ const newsDrops = <NewsDrop>[
     id: 'lock-up',
     cards: [
       NewsCard(
-        image: 'assets/powerups/lock_up.png',
+        image: 'assets/powerups/lock_up.webp',
+        imageBs: 'assets/powerups/lock_up_bs.webp',
         accent: Color(0xFFEC4899),
         titleEn: 'Lock Up is here',
-        titleBs: 'Lock Up je stigao',
+        titleBs: 'Stiglo je pojačanje Zaključaj',
         bodyEn:
             'Know the answer and want an advantage? Lock yourself and a random opponent out. You stay safe while your opponent loses the chance to answer.',
         bodyBs:
@@ -90,10 +94,11 @@ const newsDrops = <NewsDrop>[
     id: 'second-chance',
     cards: [
       NewsCard(
-        image: 'assets/powerups/second_chance.png',
+        image: 'assets/powerups/second_chance.webp',
+        imageBs: 'assets/powerups/second_chance_bs.webp',
         accent: Color(0xFFF97316),
         titleEn: 'Second Chance is here',
-        titleBs: 'Second Chance je stigao',
+        titleBs: 'Stigla je Druga šansa',
         bodyEn:
             'Know the answer but not completely sure? Take a shot without risking the question. Pick an answer first. if it is wrong, you get one more chance to choose.',
         bodyBs:
@@ -105,7 +110,7 @@ const newsDrops = <NewsDrop>[
     id: 'fifty-fifty',
     cards: [
       NewsCard(
-        image: 'assets/powerups/fifty_fifty.png',
+        image: 'assets/powerups/fifty_fifty.webp',
         accent: Color(0xFF22D3EE),
         titleEn: '50/50 is here',
         titleBs: '50/50 je stigao',
@@ -568,7 +573,9 @@ class NewsPileState extends State<NewsPile>
             children: [
               Flexible(
                 child: Image.asset(
-                  slide.card.image,
+                  bs
+                      ? slide.card.imageBs ?? slide.card.image
+                      : slide.card.image,
                   height: 150,
                   fit: BoxFit.contain,
                 ),

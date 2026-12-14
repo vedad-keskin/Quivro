@@ -417,7 +417,7 @@ function loadRoundPrefs(): RoundPrefs | null {
                             @for (s of reelStrip; track $index) {
                               <span class="strip-cell">
                                 @if (powerUpOf(s); as power) {
-                                  <img [src]="power.icon" alt="" />
+                                  <img [src]="power.icon[lang.lang()]" alt="" />
                                 } @else {
                                   <span class="slot-plus">+</span>
                                 }
@@ -425,7 +425,7 @@ function loadRoundPrefs(): RoundPrefs | null {
                             }
                           </div>
                         } @else if (powerUpOf(slot); as power) {
-                          <img class="reel-art" [src]="power.icon" alt="" />
+                          <img class="reel-art" [src]="power.icon[lang.lang()]" alt="" />
                         } @else {
                           <span class="slot-plus" aria-hidden="true">+</span>
                         }

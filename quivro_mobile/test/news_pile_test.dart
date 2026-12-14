@@ -3,11 +3,68 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quivro_mobile/core/settings.dart';
+import 'package:quivro_mobile/core/strings.dart';
 import 'package:quivro_mobile/core/theme.dart';
 import 'package:quivro_mobile/widgets/news_pile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets('power-up names and artwork follow language changes', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'quivro.news.seen': jsonEncode(['cartoons-category']),
+    });
+    final controller = SettingsController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      Settings(
+        controller: controller,
+        child: MaterialApp(
+          theme: buildQuivroTheme(),
+          home: const Scaffold(body: NewsPile()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final language in [AppLanguage.bs, AppLanguage.en]) {
+      await controller.setLanguage(language);
+      await tester.pumpAndSettle();
+      final bs = language == AppLanguage.bs;
+      expect(
+        find
+            .text(bs ? 'Stiglo je pojačanje Uduplaj' : 'Double It is here')
+            .hitTestable(),
+        findsOneWidget,
+      );
+      expect(
+        find.image(
+          AssetImage('assets/powerups/double_it${bs ? '_bs' : ''}.webp'),
+        ),
+        findsWidgets,
+      );
+      expect(
+        find.image(
+          AssetImage('assets/powerups/double_it${bs ? '' : '_bs'}.webp'),
+        ),
+        findsNothing,
+      );
+      final strings = AppStrings.forLanguage(language);
+      expect(
+        [
+          strings.fiftyFifty,
+          strings.secondChance,
+          strings.doubleIt,
+          strings.lockUp,
+        ],
+        bs
+            ? ['50/50', 'Druga šansa', 'Uduplaj', 'Zaključaj']
+            : ['50/50', 'Second Chance', 'Double It', 'Lock Up'],
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('previously seen news still shows the new Cartoons card', (
     tester,
   ) async {
@@ -30,7 +87,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Cartoons are here').hitTestable(), findsOneWidget);
-    expect(find.text('Double it is here'), findsNothing);
+    expect(find.text('Double It is here'), findsNothing);
     expect(find.text('GOT IT').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -80,13 +137,13 @@ void main() {
       }
 
       await step('NEXT');
-      expect(find.text('Double it is here').hitTestable(), findsOneWidget);
+      expect(find.text('Double It is here').hitTestable(), findsOneWidget);
       await step('NEXT');
       expect(find.text('Lock Up is here').hitTestable(), findsOneWidget);
       await step('PREVIOUS');
-      expect(find.text('Double it is here').hitTestable(), findsOneWidget);
+      expect(find.text('Double It is here').hitTestable(), findsOneWidget);
 
-      final title = find.text('Double it is here').hitTestable();
+      final title = find.text('Double It is here').hitTestable();
       final beforeDrag = tester.widget(title);
       final restingCenter = tester.getCenter(title);
       final gesture = await tester.startGesture(restingCenter);
@@ -101,7 +158,7 @@ void main() {
       );
       await gesture.cancel();
       await tester.pumpAndSettle();
-      expect(find.text('Double it is here').hitTestable(), findsOneWidget);
+      expect(find.text('Double It is here').hitTestable(), findsOneWidget);
       expect(
         (tester.getCenter(title) - restingCenter).distance,
         lessThan(0.01),

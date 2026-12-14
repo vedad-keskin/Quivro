@@ -31,3 +31,27 @@ Realtime Database rules must allow `rooms` read/write (same as web).
 
 - Option text is shown on the TV; phones show colored letters only
 - Player field on Firebase: `{ id, name, score, avatar, joinedAt }`
+
+## Google Play updates
+
+Android checks for flexible Google Play updates once the home screen is ready
+and whenever the app returns to the foreground there. News, first-run coaching,
+profile setup, joining/rejoining, dialogs, and live quiz rooms take priority.
+Automatic consent prompts are limited to once per 24 hours per offered version
+code. Downloads continue in the background; the animated card offers progress,
+Hide, Restart/Later, and recovery actions in Quivro's day/night design.
+
+Restart waits for pending profile and preference writes and retries failed
+snapshots before asking Play to install. The card supports English, Bosnian,
+large text and reduced motion. Web, iOS and desktop skip the Play integration.
+
+Regression checks: `flutter test test/app_updates_test.dart test/local_writes_test.dart`.
+Mocked checks do not prove delivery through Google Play; follow the two-build
+check in [RELEASE.md](RELEASE.md) before distribution.
+
+## Android releases
+
+Current prepared release: **1.6.0 (build 20)**.
+Follow [RELEASE.md](RELEASE.md) when asked to bump the version and build a bundle.
+The workflow exports a verified AAB with its title and release notes, then opens
+Explorer with the bundle selected.

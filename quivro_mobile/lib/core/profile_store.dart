@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'avatars.dart';
+import 'local_writes.dart';
 
 class PlayerProfile {
   const PlayerProfile({required this.nickname, required this.avatar});
@@ -61,11 +62,13 @@ class ProfileStore {
     );
   }
 
-  Future<void> save(PlayerProfile profile) async {
+  Future<void> save(
+    PlayerProfile profile,
+  ) => LocalWrites.run(_nickKey, () async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_nickKey, profile.nickname.trim());
-    await prefs.setInt(_avatarKey, profile.avatar.clamp(0, avatarCount - 1));
-  }
+    if (!await prefs.setString(_nickKey, profile.nickname.trim())) return false;
+    return prefs.setInt(_avatarKey, profile.avatar.clamp(0, avatarCount - 1));
+  });
 
   Future<ActiveRoomSession?> loadActiveSession() async {
     final prefs = await SharedPreferences.getInstance();
@@ -80,15 +83,17 @@ class ProfileStore {
   Future<void> saveActiveSession({
     required String code,
     required String playerId,
-  }) async {
+  }) => LocalWrites.run(_activeCodeKey, () async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_activeCodeKey, code.trim().toUpperCase());
-    await prefs.setString(_activePlayerIdKey, playerId.trim());
-  }
+    if (!await prefs.setString(_activeCodeKey, code.trim().toUpperCase()))
+      return false;
+    return prefs.setString(_activePlayerIdKey, playerId.trim());
+  });
 
-  Future<void> clearActiveSession() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_activeCodeKey);
-    await prefs.remove(_activePlayerIdKey);
-  }
+  Future<void> clearActiveSession() =>
+      LocalWrites.run(_activeCodeKey, () async {
+        final prefs = await SharedPreferences.getInstance();
+        if (!await prefs.remove(_activeCodeKey)) return false;
+        return prefs.remove(_activePlayerIdKey);
+      });
 }

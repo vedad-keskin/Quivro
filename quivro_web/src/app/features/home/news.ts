@@ -2,6 +2,7 @@ import type { LocalizedString } from '../../../i18n/types';
 
 export interface NewsCard {
   image?: string;
+  imageBs?: string;
   accent: string;
   title: LocalizedString;
   body: LocalizedString;
@@ -31,25 +32,25 @@ export const NEWS: NewsDrop[] = [
   {
     id: 'double-it',
     cards: [
-      { image: '/room-icons/double_it.png', accent: 'var(--q-gold)', title: { en: 'Double it is here', bs: 'Double it je stigao' }, body: { en: 'Know the next category? Increase the points it’s worth for everyone. Each extra use on the same question adds even more bonus points.', bs: 'Poznaješ oblast sljedećeg pitanja? Povećaj broj bodova koje ono nosi. Svako dodatno korištenje na jednom pitanju dodatno povećava broj bodova.' } },
+      { image: '/room-icons/double_it.webp', imageBs: '/room-icons/double_it_bs.webp', accent: 'var(--q-gold)', title: { en: 'Double It is here', bs: 'Stiglo je pojačanje Uduplaj' }, body: { en: 'Know the next category? Increase the points it’s worth for everyone. Each extra use on the same question adds even more bonus points.', bs: 'Poznaješ oblast sljedećeg pitanja? Povećaj broj bodova koje ono nosi. Svako dodatno korištenje na jednom pitanju dodatno povećava broj bodova.' } },
     ],
   },
   {
     id: 'lock-up',
     cards: [
-      { image: '/room-icons/lock_up.png', accent: 'var(--q-pink)', title: { en: 'Lock Up is here', bs: 'Lock Up je stigao' }, body: { en: 'Know the answer and want an advantage? Lock yourself and a random opponent out. You stay safe while your opponent loses the chance to answer.', bs: 'Znaš odgovor i želiš prednost? Zaključaj sebe i nasumičnog protivnika iz pitanja. Ti si siguran, dok protivnik gubi mogućnost odgovaranja.' } },
+      { image: '/room-icons/lock_up.webp', imageBs: '/room-icons/lock_up_bs.webp', accent: 'var(--q-pink)', title: { en: 'Lock Up is here', bs: 'Stiglo je pojačanje Zaključaj' }, body: { en: 'Know the answer and want an advantage? Lock yourself and a random opponent out. You stay safe while your opponent loses the chance to answer.', bs: 'Znaš odgovor i želiš prednost? Zaključaj sebe i nasumičnog protivnika iz pitanja. Ti si siguran, dok protivnik gubi mogućnost odgovaranja.' } },
     ],
   },
   {
     id: 'second-chance',
     cards: [
-      { image: '/room-icons/second_chance.png', accent: 'var(--q-orange)', title: { en: 'Second Chance is here', bs: 'Second Chance je stigao' }, body: { en: 'Know the answer but not completely sure? Take a shot without risking the question. Pick an answer first. if it is wrong, you get one more chance to choose.', bs: 'Nisi potpuno siguran u odgovor? Probaj bez straha da izgubiš bodove. Ako odgovor nije tačan, dobijaš još jednu šansu.' } },
+      { image: '/room-icons/second_chance.webp', imageBs: '/room-icons/second_chance_bs.webp', accent: 'var(--q-orange)', title: { en: 'Second Chance is here', bs: 'Stigla je Druga šansa' }, body: { en: 'Know the answer but not completely sure? Take a shot without risking the question. Pick an answer first. if it is wrong, you get one more chance to choose.', bs: 'Nisi potpuno siguran u odgovor? Probaj bez straha da izgubiš bodove. Ako odgovor nije tačan, dobijaš još jednu šansu.' } },
     ],
   },
   {
     id: 'fifty-fifty',
     cards: [
-      { image: '/room-icons/fifty_fifty.png', accent: 'var(--q-cyan)', title: { en: '50/50 is here', bs: '50/50 je stigao' }, body: { en: 'Not sure which answer is right? Narrow down your choices and improve your odds. Two wrong answers disappear, leaving you with two answers to choose from.', bs: 'Nisi siguran koji je odgovor tačan? Suzi izbor i povećaj svoje šanse. Dva pogrešna odgovora nestaju, ostavljajući ti dva odgovora za izbor.' } },
+      { image: '/room-icons/fifty_fifty.webp', accent: 'var(--q-cyan)', title: { en: '50/50 is here', bs: '50/50 je stigao' }, body: { en: 'Not sure which answer is right? Narrow down your choices and improve your odds. Two wrong answers disappear, leaving you with two answers to choose from.', bs: 'Nisi siguran koji je odgovor tačan? Suzi izbor i povećaj svoje šanse. Dva pogrešna odgovora nestaju, ostavljajući ti dva odgovora za izbor.' } },
     ],
   },
 ];

@@ -67,31 +67,31 @@ export const POWER_UP_CATALOG: readonly {
   id: PowerUpId;
   labelKey: 'powerUpFifty' | 'powerUpSecond' | 'powerUpLock' | 'powerUpDouble';
   descKey: 'descPowerUpFifty' | 'descPowerUpSecond' | 'descPowerUpLock' | 'descPowerUpDouble';
-  icon: string;
+  icon: Record<Lang, string>;
 }[] = [
   {
     id: 'fifty_fifty',
     labelKey: 'powerUpFifty',
     descKey: 'descPowerUpFifty',
-    icon: '/room-icons/fifty_fifty.png',
+    icon: { en: '/room-icons/fifty_fifty.webp', bs: '/room-icons/fifty_fifty.webp' },
   },
   {
     id: 'second_chance',
     labelKey: 'powerUpSecond',
     descKey: 'descPowerUpSecond',
-    icon: '/room-icons/second_chance.png',
+    icon: { en: '/room-icons/second_chance.webp', bs: '/room-icons/second_chance_bs.webp' },
   },
   {
     id: 'lock_up',
     labelKey: 'powerUpLock',
     descKey: 'descPowerUpLock',
-    icon: '/room-icons/lock_up.png',
+    icon: { en: '/room-icons/lock_up.webp', bs: '/room-icons/lock_up_bs.webp' },
   },
   {
     id: 'double_it',
     labelKey: 'powerUpDouble',
     descKey: 'descPowerUpDouble',
-    icon: '/room-icons/double_it.png',
+    icon: { en: '/room-icons/double_it.webp', bs: '/room-icons/double_it_bs.webp' },
   },
 ];
 

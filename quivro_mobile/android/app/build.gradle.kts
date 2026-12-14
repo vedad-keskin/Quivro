@@ -68,6 +68,7 @@ flutter {
 }
 
 dependencies {
+    implementation("com.google.android.play:app-update:2.1.0")
     // Firebase BoM — versions managed here; FlutterFire plugins still bring native SDKs
     implementation(platform("com.google.firebase:firebase-bom:34.15.0"))
 }
