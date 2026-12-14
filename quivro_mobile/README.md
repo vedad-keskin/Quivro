@@ -51,7 +51,7 @@ check in [RELEASE.md](RELEASE.md) before distribution.
 
 ## Android releases
 
-Current prepared release: **1.6.0 (build 20)**.
+Current prepared release: **1.6.1 (build 21)**.
 Follow [RELEASE.md](RELEASE.md) when asked to bump the version and build a bundle.
 The workflow exports a verified AAB with its title and release notes, then opens
 Explorer with the bundle selected.

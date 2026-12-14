@@ -5,8 +5,8 @@ bundle. Example: **“Bump the version and create a bundle. What's new: animated
 Google Play updates.”** Complete the version edit, signed build, verification,
 release title/notes, and Explorer step in the same task.
 
-Latest prepared release: **1.6.0 (code 20)** — Google Play in-app updates.
-See [the release record](../outputs/google-play/Quivro-1.6.0-20.md).
+Latest prepared release: **1.6.1 (code 21)** — localized power-ups and Bosnian UI refinements.
+See [the release record](../outputs/google-play/Quivro-1.6.1-21.md).
 
 ## Choose the release
 
