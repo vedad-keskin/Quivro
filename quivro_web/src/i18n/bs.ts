@@ -87,6 +87,7 @@ export const bs: UiStrings = {
   preparing: 'Slijedi sljedeće pitanje…',
   answered: 'Odgovorili',
   wins: 'pobjede',
+  winsSuffix: 'P',
   lastWinner: 'Pobjednik prošle runde',
   roundTieWinners: 'Neriješeno — pobjednici',
   roundTie: 'Neriješeno!',

@@ -166,6 +166,9 @@ describe('HomePage', () => {
       for (const locale of ['bs', 'en'] as const) {
         lang.set(locale);
         fixture.detectChanges();
+        const rotationBadge = `/brand/rotation_week${locale === 'bs' ? '_bs' : ''}.webp`;
+        expect(fixture.nativeElement.querySelector('.week-deck img')?.getAttribute('src')).toBe(rotationBadge);
+        expect(fixture.nativeElement.querySelector('.weekly-badge')?.getAttribute('src')).toBe(rotationBadge);
         expect(fixture.nativeElement.querySelector('.weekly-power img')?.getAttribute('src')).toBe(power.icon[locale]);
         expect(fixture.nativeElement.querySelector('.weekly-power strong')?.textContent).toBe((locale === 'bs' ? bs : en)[power.labelKey]);
       }

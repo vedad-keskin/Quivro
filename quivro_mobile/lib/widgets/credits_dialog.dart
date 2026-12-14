@@ -26,7 +26,7 @@ class CreditsDialog extends StatefulWidget {
     return showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierLabel: 'Team Credits',
+      barrierLabel: context.strings.close,
       barrierColor: Colors.black54,
       transitionDuration: const Duration(milliseconds: 350),
       pageBuilder: (context, anim1, anim2) => const CreditsDialog(),

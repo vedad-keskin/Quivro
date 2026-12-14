@@ -85,6 +85,7 @@ export const en = {
   preparing: 'Next question coming up…',
   answered: 'Answered',
   wins: 'wins',
+  winsSuffix: 'W',
   lastWinner: 'Last round winner',
   roundTieWinners: 'Tied winners',
   roundTie: "It's a tie!",

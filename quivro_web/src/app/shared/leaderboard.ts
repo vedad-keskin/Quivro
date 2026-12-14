@@ -1,4 +1,5 @@
-import { Component, computed, effect, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { LanguageService } from '../core/language.service';
 import {
   avatarColor,
   avatarEmoji,
@@ -31,7 +32,7 @@ import {
                 <span class="p-name">
                   {{ slot.player.name }}
                   @if (slot.player.wins > 0) {
-                    <span class="wins">{{ slot.player.wins }}W</span>
+                    <span class="wins">{{ slot.player.wins }}{{ lang.t().winsSuffix }}</span>
                   }
                 </span>
                 <div class="block">
@@ -62,7 +63,7 @@ import {
                 <span class="name">
                   {{ player.name }}
                   @if (player.wins > 0) {
-                    <span class="wins">{{ player.wins }}W</span>
+                    <span class="wins">{{ player.wins }}{{ lang.t().winsSuffix }}</span>
                   }
                 </span>
                 @if (moveLabel(player.id); as m) {
@@ -405,6 +406,7 @@ import {
   `,
 })
 export class Leaderboard {
+  readonly lang = inject(LanguageService);
   readonly title = input('Leaderboard');
   readonly players = input<RoomPlayer[]>([]);
   readonly deltas = input<Record<string, number> | undefined>(undefined);

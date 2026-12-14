@@ -220,7 +220,7 @@ type ImagePhase = 'idle' | 'preview' | 'sliding' | 'docked';
                       [attr.aria-pressed]="scoringMode() === 'timed'"
                       (click)="pickScoring('timed')"
                     >
-                      <span class="plate"><img src="/room-icons/timed.png" alt="" /></span>
+                      <span class="plate"><img [src]="'/room-icons/timed' + (lang.lang() === 'bs' ? '_bs' : '') + '.webp'" alt="" /></span>
                       <span class="tile-copy">
                         <strong>{{ lang.t().scoringTimed }}</strong>
                         <span>{{ scoringDesc('timed') }}</span>
@@ -259,7 +259,7 @@ type ImagePhase = 'idle' | 'preview' | 'sliding' | 'docked';
                         <span class="stamp" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
                       }
                       @if (isWeeklyCategory(cat)) {
-                        <img class="corner-badge" src="/brand/rotation_week.webp" [alt]="lang.t().freeThisWeek" />
+                        <img class="corner-badge" [src]="'/brand/rotation_week' + (lang.lang() === 'bs' ? '_bs' : '') + '.webp'" [alt]="lang.t().freeThisWeek" />
                       } @else if (isProCategory(cat)) {
                         <img class="corner-badge" src="/brand/pro_badge.webp" [alt]="proAlt(ent.categoryLocked(cat))" />
                       }
@@ -436,7 +436,7 @@ type ImagePhase = 'idle' | 'preview' | 'sliding' | 'docked';
                         </div>
                         @if (slot) {
                           @if (ent.isWeeklyPowerUpSlot(powerUpSlots(), $index)) {
-                            <img class="corner-badge" src="/brand/rotation_week.webp" [alt]="lang.t().freeThisWeek" />
+                            <img class="corner-badge" [src]="'/brand/rotation_week' + (lang.lang() === 'bs' ? '_bs' : '') + '.webp'" [alt]="lang.t().freeThisWeek" />
                           } @else {
                             <img class="corner-badge" src="/brand/pro_badge.webp" [alt]="proAlt(ent.powerUpSlotLocked(powerUpSlots(), $index))" />
                           }

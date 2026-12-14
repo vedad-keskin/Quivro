@@ -275,7 +275,7 @@ export class ProfilePage {
   formatDate(dateStr: string | undefined): string {
     if (!dateStr) return '—';
     try {
-      return new Date(dateStr).toLocaleDateString(undefined, {
+      return new Date(dateStr).toLocaleDateString(this.lang.lang(), {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
