@@ -163,6 +163,7 @@ export const en = {
   proLocked: 'Unlock with Quivro Pro',
   freeThisWeek: 'This week enjoy in',
   upgradeTitle: 'Unlock Quivro Pro',
+  upgradeBannerAlt: 'Unlock more play with Quivro Pro',
   upgradeBlurb: 'One payment. Yours forever, on every device you sign in to.',
   perkCategories: 'All categories',
   perkScoring: 'Timed scoring',

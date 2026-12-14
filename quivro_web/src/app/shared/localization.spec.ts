@@ -42,9 +42,11 @@ describe('language-specific UI', () => {
     for (const locale of ['bs', 'en'] as const) {
       lang.setLang(locale);
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('.banner')?.getAttribute('src')).toBe(
-        `/brand/pro_banner${locale === 'bs' ? '_bs' : ''}.webp`,
-      );
+      const banner = fixture.nativeElement.querySelector('.banner');
+      expect(banner?.getAttribute('src')).toBe(`/brand/pro-spotlight-${locale}.webp`);
+      expect(banner?.getAttribute('alt')).toBe(lang.t().upgradeBannerAlt);
+      expect(banner?.getAttribute('width')).toBe('800');
+      expect(banner?.getAttribute('height')).toBe('267');
       expect(profile.formatDate('2026-01-15T12:00:00Z')).toContain(locale === 'bs' ? 'januar' : 'January');
     }
     fixture.destroy();

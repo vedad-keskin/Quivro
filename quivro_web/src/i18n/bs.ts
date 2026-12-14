@@ -165,6 +165,7 @@ export const bs: UiStrings = {
   proLocked: 'Otključaj uz Quivro Pro',
   freeThisWeek: 'Ove sedmice uživajte u',
   upgradeTitle: 'Otključaj Quivro Pro',
+  upgradeBannerAlt: 'Otključaj više zabave uz Quivro Pro',
   upgradeBlurb: 'Jedna uplata. Zauvijek tvoje, na svakom uređaju gdje se prijaviš.',
   perkCategories: 'Sve kategorije',
   perkScoring: 'Bodovanje na vrijeme',

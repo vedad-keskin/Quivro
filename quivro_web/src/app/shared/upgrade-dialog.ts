@@ -18,19 +18,17 @@ import { UpgradeDialogService } from './upgrade-dialog.service';
           class="modal card"
           role="dialog"
           aria-modal="true"
+          aria-labelledby="upgrade-title"
           (click)="$event.stopPropagation()"
         >
           <button type="button" class="x" [attr.aria-label]="lang.t().close" (click)="dialog.close()">
             ×
           </button>
-          <span class="pro-badge">
-            <img src="/brand/pro_badge.webp" width="88" height="88" alt="" />
-          </span>
           <div class="banner-wrap">
-            <img class="banner" [src]="'/brand/pro_banner' + (lang.lang() === 'bs' ? '_bs' : '') + '.webp'" alt="" />
+            <img class="banner" [src]="'/brand/pro-spotlight-' + lang.lang() + '.webp'" width="800" height="267" [alt]="lang.t().upgradeBannerAlt" />
           </div>
           <div class="body">
-            <h2 class="show-title">{{ lang.t().upgradeTitle }}</h2>
+            <h2 id="upgrade-title" class="show-title">{{ lang.t().upgradeTitle }}</h2>
             @if (auth.user()) {
               <p class="blurb">{{ lang.t().upgradeBlurb }}</p>
             }
@@ -77,9 +75,11 @@ import { UpgradeDialogService } from './upgrade-dialog.service';
       backdrop-filter: blur(3px);
     }
     .card {
+      width: min(600px, 100%);
+      max-height: calc(100dvh - 2rem);
       gap: 0;
       padding: 0 0 0.85rem;
-      overflow: visible;
+      overflow-y: auto;
     }
     .banner-wrap {
       overflow: hidden;
@@ -95,6 +95,7 @@ import { UpgradeDialogService } from './upgrade-dialog.service';
       display: grid;
       gap: 0.55rem;
       padding: 1.1rem 1.35rem 0;
+      text-align: center;
     }
     .x {
       position: absolute;
@@ -128,40 +129,6 @@ import { UpgradeDialogService } from './upgrade-dialog.service';
       outline: 3px solid var(--q-blue);
       outline-offset: 2px;
     }
-    .pro-badge {
-      position: absolute;
-      bottom: -28px;
-      right: -16px;
-      z-index: 2;
-      display: inline-grid;
-      width: 88px;
-      height: 88px;
-      pointer-events: none;
-      transform: rotate(12deg);
-      transform-origin: center;
-      animation: pro-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-    }
-    .pro-badge img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-    @keyframes pro-pop {
-      from {
-        opacity: 0;
-        transform: scale(0.3) rotate(-20deg);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1) rotate(12deg);
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .pro-badge {
-        animation: none;
-      }
-    }
     h2 {
       font-size: 1.7rem;
     }
@@ -173,6 +140,14 @@ import { UpgradeDialogService } from './upgrade-dialog.service';
     }
     .perks {
       margin: 0.35rem 0 0.6rem;
+    }
+    @media (min-width: 480px) {
+      .perks {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(3, auto);
+        grid-auto-flow: column;
+        column-gap: 1rem;
+      }
     }
     .buy {
       margin-top: 0.25rem;
