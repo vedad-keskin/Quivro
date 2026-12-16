@@ -273,7 +273,66 @@ void main() {
         isNull,
       );
       await notify('downloading', downloaded: 50, total: 100);
-      expect(find.text('50%'), findsOneWidget);
+      await settle();
+      expect(find.textContaining('%'), findsNothing);
+      TextStyle renderedStyle(String text) => tester
+          .widget<RichText>(
+            find.descendant(
+              of: find.text(text),
+              matching: find.byType(RichText),
+            ),
+          )
+          .text
+          .style!;
+      expect(
+        renderedStyle('Downloading update\u2026').decoration,
+        TextDecoration.none,
+      );
+      expect(renderedStyle('Downloading update\u2026').inherit, isFalse);
+      final progressState = tester.state(
+        find.byKey(const ValueKey('play-update-progress')),
+      );
+      final compact = tester.getRect(card);
+      await notify('downloaded');
+      await tester.pump(const Duration(milliseconds: 100));
+      final middle = tester.getRect(card);
+      final actions = find.byKey(const ValueKey('play-update-actions'));
+      expect(
+        tester
+            .widget<Opacity>(
+              find
+                  .descendant(of: actions, matching: find.byType(Opacity))
+                  .first,
+            )
+            .opacity,
+        inExclusiveRange(0, 1),
+      );
+      await settle();
+      expect(
+        middle.height,
+        inExclusiveRange(compact.height, tester.getRect(card).height),
+      );
+      expect(middle.bottom, compact.bottom);
+      expect(
+        tester.state(find.byKey(const ValueKey('play-update-progress'))),
+        same(progressState),
+      );
+      expect(find.textContaining('%'), findsNothing);
+      expect(
+        renderedStyle('Later').fontFamily,
+        renderedStyle('Restart').fontFamily,
+      );
+      expect(
+        renderedStyle('Later').fontSize,
+        renderedStyle('Restart').fontSize,
+      );
+      expect(
+        renderedStyle('Later').fontWeight,
+        renderedStyle('Restart').fontWeight,
+      );
+      code++;
+      await notify('downloading', downloaded: 50, total: 100);
+      await settle();
       await tester.tap(find.byTooltip('Hide update'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));

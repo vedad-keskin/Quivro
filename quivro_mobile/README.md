@@ -46,12 +46,12 @@ snapshots before asking Play to install. The card supports English, Bosnian,
 large text and reduced motion. Web, iOS and desktop skip the Play integration.
 
 Regression checks: `flutter test test/app_updates_test.dart test/local_writes_test.dart`.
-Mocked checks do not prove delivery through Google Play; follow the two-build
-check in [RELEASE.md](RELEASE.md) before distribution.
+Mocked checks do not prove delivery through Google Play. Device-delivery testing
+is separate from routine bundle preparation in [RELEASE.md](../RELEASE.md).
 
 ## Android releases
 
-Current prepared release: **1.6.1 (build 21)**.
-Follow [RELEASE.md](RELEASE.md) when asked to bump the version and build a bundle.
-The workflow exports a verified AAB with its title and release notes, then opens
-Explorer with the bundle selected.
+Current prepared release: **1.6.5 (build 25)**.
+Follow [RELEASE.md](../RELEASE.md) when asked to bump the version and build a bundle.
+The workflow keeps the AAB at Flutter's default output, gives a short title and
+release notes in chat, then opens Explorer with the bundle selected.

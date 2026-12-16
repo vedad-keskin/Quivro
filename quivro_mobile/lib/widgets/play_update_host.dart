@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'update_visuals.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -84,6 +85,7 @@ class _PlayUpdateHostState extends State<PlayUpdateHost>
   bool _wasEligible = false;
   bool _checking = false;
   bool _checkPending = false;
+  bool _pendingUserInitiated = false;
   bool _completing = false;
   bool _hidden = false;
   int _revision = 0;
@@ -146,14 +148,19 @@ class _PlayUpdateHostState extends State<PlayUpdateHost>
     if (!_visible || _completing) return;
     if (_checking) {
       _checkPending = true;
+      _pendingUserInitiated |= userInitiated;
       return;
     }
+    userInitiated |= _pendingUserInitiated;
+    _pendingUserInitiated = false;
     _checking = true;
     _checkPending = false;
     var starting = userInitiated;
     try {
       final revision = _revision;
-      final state = await _channel.invokeMapMethod<String, Object?>('check');
+      final state = await _channel
+          .invokeMapMethod<String, Object?>('check')
+          .timeout(const Duration(seconds: 15));
       if (!_visible || revision != _revision) return;
       _receive(state);
       final status = state?['status'];
@@ -194,7 +201,9 @@ class _PlayUpdateHostState extends State<PlayUpdateHost>
       if (starting && mounted) _receive({'status': 'failed'});
     } finally {
       _checking = false;
-      if (_checkPending && _visible) unawaited(_check());
+      if (_checkPending && _visible) {
+        unawaited(_check(userInitiated: _pendingUserInitiated));
+      }
     }
   }
 
@@ -292,68 +301,17 @@ class _PlayUpdateHostState extends State<PlayUpdateHost>
   @override
   Widget build(BuildContext context) {
     final show = _eligible && _stage != null && !_hidden;
-    final reduced = MediaQuery.disableAnimationsOf(context);
     return Overlay.wrap(
-      child: Column(
-        children: [
-          Expanded(
-            child: ExcludeFocus(
-              excluding: _completing,
-              child: AbsorbPointer(absorbing: _completing, child: widget.child),
-            ),
-          ),
-          AnimatedSwitcher(
-            duration: Duration(milliseconds: reduced ? 120 : 280),
-            reverseDuration: Duration(milliseconds: reduced ? 120 : 200),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            layoutBuilder: (current, previous) => Stack(
-              alignment: Alignment.bottomCenter,
-              children: [
-                ...previous.map(
-                  (child) =>
-                      IgnorePointer(child: ExcludeSemantics(child: child)),
-                ),
-                if (current != null) current,
-              ],
-            ),
-            transitionBuilder: (child, animation) => SizeTransition(
-              sizeFactor: reduced
-                  ? const AlwaysStoppedAnimation<double>(1)
-                  : animation,
-              axisAlignment: 1,
-              child: FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: Offset(0, reduced ? 0 : .12),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
-                ),
-              ),
-            ),
-            child: show
-                ? Material(
-                    key: const ValueKey('play-update-card'),
-                    color: Theme.of(context).scaffoldBackgroundColor,
-                    child: SafeArea(
-                      top: false,
-                      minimum: const EdgeInsets.all(12),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: 560,
-                            maxHeight: MediaQuery.sizeOf(context).height * .45,
-                          ),
-                          child: SingleChildScrollView(child: _card(context)),
-                        ),
-                      ),
-                    ),
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ],
+      child: UpdateLayout(
+        enabled:
+            _supported &&
+            _homeRoute != null &&
+            widget.navigation.route == _homeRoute,
+        panel: show ? _card(context) : null,
+        child: ExcludeFocus(
+          excluding: _completing,
+          child: AbsorbPointer(absorbing: _completing, child: widget.child),
+        ),
       ),
     );
   }
@@ -384,116 +342,167 @@ class _PlayUpdateHostState extends State<PlayUpdateHost>
       _Stage.installFailed => strings.updateInstallFailedBody,
       _Stage.saveFailed => strings.updateSaveFailedBody,
     };
-    return Container(
-      margin: const EdgeInsets.only(right: 4, bottom: 4),
-      padding: const EdgeInsets.all(18),
-      decoration: showPanel(
-        ink: ink,
-        fill: palette.card,
-        radius: 22,
-        shadow: const Offset(4, 4),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                failed ? Icons.refresh_rounded : Icons.system_update_rounded,
-                color: failed ? Colors.redAccent : QuivroColors.purple,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  liveRegion: true,
-                  child: Text(title, style: showDisplay(context, fontSize: 21)),
-                ),
-              ),
-              if (downloading)
-                IconButton(
-                  tooltip: strings.updateHide,
-                  onPressed: () => setState(() => _hidden = true),
-                  icon: Icon(Icons.close_rounded, color: palette.muted),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            detail,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: palette.muted, height: 1.5),
-          ),
-          if (downloading || installing) ...[
-            const SizedBox(height: 12),
-            LinearProgressIndicator(
-              value: installing ? null : _progress,
-              minHeight: 4,
-              color: showBulb,
-              backgroundColor: palette.border,
-              semanticsLabel: title,
-            ),
-            if (downloading && _progress != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: Text('${(_progress! * 100).round()}%'),
-                ),
-              ),
-          ] else ...[
-            const SizedBox(height: 12),
-            OverflowBar(
-              alignment: MainAxisAlignment.end,
-              spacing: 8,
-              overflowSpacing: 8,
+    final actionTextStyle = showDisplay(
+      context,
+      fontSize: 17,
+    ).copyWith(decoration: TextDecoration.none);
+    return Material(
+      textStyle: Theme.of(
+        context,
+      ).textTheme.bodyMedium!.copyWith(decoration: TextDecoration.none),
+      color: Colors.transparent,
+      child: Container(
+        key: const ValueKey('play-update-card'),
+        margin: const EdgeInsets.only(right: 4, bottom: 4),
+        padding: const EdgeInsets.all(12),
+        decoration: showPanel(
+          ink: ink,
+          fill: palette.card,
+          radius: 22,
+          shadow: const Offset(4, 4),
+        ),
+        child: Builder(
+          builder: (context) {
+            final content = Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextButton(
-                  onPressed: () => setState(() => _hidden = true),
-                  style: TextButton.styleFrom(
-                    foregroundColor: palette.muted,
-                    minimumSize: const Size(48, 48),
-                  ),
-                  child: Text(strings.updateLater),
-                ),
-                FilledButton.icon(
-                  onPressed: () => unawaited(
-                    _stage == _Stage.downloadFailed
-                        ? _check(userInitiated: true)
-                        : _install(),
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: showBulb,
-                    foregroundColor: showInkDay,
-                    minimumSize: const Size(48, 48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      side: BorderSide(color: ink, width: 3),
+                Row(
+                  children: [
+                    Icon(
+                      failed
+                          ? Icons.refresh_rounded
+                          : Icons.system_update_rounded,
+                      color: failed ? Colors.redAccent : QuivroColors.purple,
                     ),
-                    textStyle: showDisplay(
-                      context,
-                      fontSize: 17,
-                      color: showInkDay,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        liveRegion: true,
+                        child: Text(
+                          title,
+                          style: showDisplay(context, fontSize: 21).copyWith(
+                            inherit: false,
+                            decoration: TextDecoration.none,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (downloading)
+                      IconButton(
+                        tooltip: strings.updateHide,
+                        onPressed: () => setState(() => _hidden = true),
+                        icon: Icon(Icons.close_rounded, color: palette.muted),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                if (!downloading && !(_stage == _Stage.ready))
+                  Text(
+                    detail,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: palette.muted,
+                      decoration: TextDecoration.none,
+                      height: 1.2,
                     ),
                   ),
-                  icon: Icon(
-                    _stage == _Stage.downloadFailed
-                        ? Icons.refresh
-                        : Icons.restart_alt,
+                if (downloading || installing || _stage == _Stage.ready) ...[
+                  const SizedBox(height: 6),
+                  UpdateProgress(
+                    key: const ValueKey('play-update-progress'),
+                    value: _stage == _Stage.ready
+                        ? 1
+                        : installing
+                        ? null
+                        : _progress,
+                    color: showBulb,
+                    backgroundColor: palette.border,
+                    label: title,
+                    pixel: false,
                   ),
-                  label: Text(
-                    _stage == _Stage.downloadFailed ||
-                            _stage == _Stage.saveFailed
-                        ? strings.tryAgain
-                        : strings.updateRestart,
+                ],
+                if (!downloading && !installing) ...[
+                  const SizedBox(height: 6),
+                  TweenAnimationBuilder<double>(
+                    key: const ValueKey('play-update-actions'),
+                    tween: Tween(begin: 0, end: 1),
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 250),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, child) => IgnorePointer(
+                      ignoring: value < 1,
+                      child: Opacity(
+                        opacity: value,
+                        child: Transform.translate(
+                          offset: Offset(0, 8 * (1 - value)),
+                          child: child,
+                        ),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      spacing: 8,
+                      children: [
+                        Flexible(
+                          child: TextButton(
+                            onPressed: () => setState(() => _hidden = true),
+                            style: TextButton.styleFrom(
+                              foregroundColor: palette.muted,
+                              minimumSize: const Size(48, 48),
+                              textStyle: actionTextStyle,
+                            ),
+                            child: Text(strings.updateLater),
+                          ),
+                        ),
+                        Flexible(
+                          flex: 2,
+                          child: FilledButton.icon(
+                            onPressed: () => unawaited(
+                              _stage == _Stage.downloadFailed
+                                  ? _check(userInitiated: true)
+                                  : _install(),
+                            ),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: showBulb,
+                              foregroundColor: showInkDay,
+                              minimumSize: const Size(48, 48),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                side: BorderSide(color: ink, width: 3),
+                              ),
+                              textStyle: actionTextStyle,
+                            ),
+                            icon: Icon(
+                              _stage == _Stage.downloadFailed
+                                  ? Icons.refresh
+                                  : Icons.restart_alt,
+                            ),
+                            label: Text(
+                              _stage == _Stage.downloadFailed ||
+                                      _stage == _Stage.saveFailed
+                                  ? strings.tryAgain
+                                  : strings.updateRestart,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ],
-            ),
-          ],
-        ],
+            );
+            return MediaQuery.disableAnimationsOf(context)
+                ? content
+                : AnimatedSize(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.bottomCenter,
+                    child: content,
+                  );
+          },
+        ),
       ),
     );
   }
